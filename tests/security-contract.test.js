@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const sql=readFileSync(new URL('../supabase/schema.sql',import.meta.url),'utf8');
 const ui=readFileSync(new URL('../src/ui.jsx',import.meta.url),'utf8');
+const vite=readFileSync(new URL('../vite.config.js',import.meta.url),'utf8');
+const workflow=readFileSync(new URL('../.github/workflows/pages.yml',import.meta.url),'utf8');
 test('financial tables have owner-scoped read policies and no broad write policy',()=>{
  assert.match(sql,/enable row level security/);
  assert.match(sql,/create policy owner_read on public\.%I for select to authenticated using\(user_id=auth\.uid\(\)\)/);
@@ -24,4 +26,13 @@ test('sales UI separates payment choices and confirms before saving',()=>{
 });
 test('expense categories are presented with friendly Amharic labels',()=>{
  assert.match(ui,/daily:'ዕለታዊ ወጪ',monthly:'ወርሃዊ ወጪ',salary:'የሠራተኛ ደመወዝ'/);
+});
+test('GitHub Pages project path and build-only deployment are configured',()=>{
+ assert.match(vite,/base:\s*'\/mus\//);
+ assert.match(workflow,/branches:\s*\[main\]/);
+ assert.match(workflow,/VITE_SUPABASE_URL:\s*\$\{\{ vars\.VITE_SUPABASE_URL \}\}/);
+ assert.match(workflow,/VITE_SUPABASE_ANON_KEY:\s*\$\{\{ vars\.VITE_SUPABASE_ANON_KEY \}\}/);
+ assert.match(workflow,/path: dist/);
+ assert.match(workflow,/actions\/deploy-pages@v4/);
+ assert.doesNotMatch(workflow,/SUPABASE_SERVICE_ROLE/);
 });
