@@ -30,3 +30,17 @@ The SQL creates owner-scoped tables with RLS. Sale, expense, and debt-payment wr
 6. Sign in as another test user (if temporarily enabled) and verify RLS prevents access to the owner's data. Disable public signups before production use.
 
 The real Supabase integration cannot be live-tested until project credentials and the SQL migration are configured.
+
+## Deploy to GitHub Pages
+
+This repository is published as a GitHub **project site** at `https://musio09.github.io/mus/`. Vite is configured with `base: '/mus/'`, so the compiled JavaScript and CSS are loaded from the project path.
+
+1. In GitHub, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. Do not select the branch/folder publisher: this workflow builds the site and publishes only `dist/`.
+2. Open **Settings → Secrets and variables → Actions → Variables**, then add:
+   - `VITE_SUPABASE_URL`: the Supabase project URL.
+   - `VITE_SUPABASE_ANON_KEY`: the Supabase publishable/anon key. This key is intended for browser use; database RLS must remain enabled.
+3. Never add a Supabase service-role key. These variables are injected while building; if omitted, the app builds but displays its Supabase setup instructions rather than a blank screen.
+4. Merge changes into `main` or manually run **Actions → Deploy GitHub Pages → Run workflow** on `main`. The workflow runs tests, builds the Vite app, uploads only `dist/`, and deploys it.
+5. In Supabase **Authentication → URL Configuration**, add `https://musio09.github.io/mus/` as a redirect URL (and configure the site URL as appropriate for the Supabase project). Then verify `https://musio09.github.io/mus/` after the Pages workflow completes.
+
+GitHub Pages does not publish the repository README or source files as the site through this workflow. The deployment source is exclusively the generated `dist/` artifact.
